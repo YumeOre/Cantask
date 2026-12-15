@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://bhdtfujfqbgma"]
+
+[ext_resource type="Script" uid="uid://bg5332cnt51mj" path="res://scripts/BarraSuperior.cs" id="1_aol7x"]
+
+[node name="BarraSuperior" type="PanelContainer" unique_id=792056259]
+custom_minimum_size = Vector2(0, 48)
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_aol7x")
+
+[node name="Margen" type="MarginContainer" parent="." unique_id=471798829]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="Fila" type="HBoxContainer" parent="Margen" unique_id=787787303]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnNuevo" type="Button" parent="Margen/Fila" unique_id=1818151688]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Nueva Nota"
+text = "+"
+
+[node name="BtnNodo" type="Button" parent="Margen/Fila" unique_id=1442864054]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Nuevo nodo"
+text = "*"
+
+[node name="BtnBuscar" type="Button" parent="Margen/Fila" unique_id=1692319515]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Búsqueda"
+text = "Buscar"
+
+[node name="Espaciador" type="Control" parent="Margen/Fila" unique_id=144023647]
+layout_mode = 2
+
+[node name="BtnTema" type="Button" parent="Margen/Fila" unique_id=1322499780]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Cambiar tema"
+text = "Tema"
+
+[node name="BtnPanel" type="Button" parent="Margen/Fila" unique_id=1509107346]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Mostrar u ocultar panel"
+text = "Panel"

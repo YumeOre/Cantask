@@ -1,0 +1,139 @@
+[gd_scene format=3 uid="uid://wlo2v30kojrx"]
+
+[ext_resource type="Script" uid="uid://doxrujgq5w4xq" path="res://scripts/Escritorio.cs" id="1_owgpw"]
+[ext_resource type="PackedScene" uid="uid://bvkdeitcnew1x" path="res://escenas/VentanaFlotante.tscn" id="2_cphov"]
+[ext_resource type="PackedScene" uid="uid://bhdtfujfqbgma" path="res://ui/componentes/BarraSuperior.tscn" id="2_y76xb"]
+[ext_resource type="PackedScene" uid="uid://dbukq807im4d0" path="res://ui/componentes/RelojWidget.tscn" id="3_fsg3i"]
+[ext_resource type="PackedScene" uid="uid://dvvqk3rh70wl3" path="res://ui/componentes/Nota.tscn" id="3_qipww"]
+[ext_resource type="Script" uid="uid://c2kcbpa7gais0" path="res://scripts/RelojWidget.cs" id="5_xfslu"]
+[ext_resource type="Script" uid="uid://c4xnrvgj8rl5b" path="res://scripts/PanelLateral.cs" id="7_joq4w"]
+
+[node name="Escritorio" type="Control" unique_id=917954168]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_owgpw")
+EscenaNota = ExtResource("3_qipww")
+
+[node name="Fondo" type="ColorRect" parent="." unique_id=1070634550]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Raiz" type="VBoxContainer" parent="." unique_id=1007469040]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="BarraSuperior" parent="Raiz" unique_id=792056259 instance=ExtResource("2_y76xb")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Cuerpo" type="HBoxContainer" parent="Raiz" unique_id=1473006423]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="AreaEscritorio" type="Control" parent="Raiz/Cuerpo" unique_id=677003978]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CapaWidgets" type="MarginContainer" parent="Raiz/Cuerpo/AreaEscritorio" unique_id=2012782550]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="RelojWidget" parent="Raiz/Cuerpo/AreaEscritorio/CapaWidgets" unique_id=2004272131 instance=ExtResource("3_fsg3i")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+script = ExtResource("5_xfslu")
+
+[node name="CapaVentanas" type="Control" parent="Raiz/Cuerpo/AreaEscritorio" unique_id=672322089]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VentanaFlotante" parent="Raiz/Cuerpo/AreaEscritorio/CapaVentanas" unique_id=680904670 instance=ExtResource("2_cphov")]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 100.0
+offset_right = 420.0
+offset_bottom = 300.0
+
+[node name="VentanaFlotante2" parent="Raiz/Cuerpo/AreaEscritorio/CapaVentanas" unique_id=1830470579 instance=ExtResource("2_cphov")]
+layout_mode = 0
+offset_left = 250.0
+offset_top = 150.0
+offset_right = 570.0
+offset_bottom = 350.0
+Titulo = "Ventana 2"
+
+[node name="Nota" parent="Raiz/Cuerpo/AreaEscritorio/CapaVentanas" unique_id=1280977436 instance=ExtResource("3_qipww")]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 120.0
+offset_right = 440.0
+offset_bottom = 320.0
+
+[node name="CapaFijadas" type="Control" parent="Raiz/Cuerpo/AreaEscritorio" unique_id=422602915]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanelLateral" type="PanelContainer" parent="Raiz/Cuerpo" unique_id=672686931]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+script = ExtResource("7_joq4w")
+
+[node name="Columna" type="VBoxContainer" parent="Raiz/Cuerpo/PanelLateral" unique_id=1821336288]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Pestanas" type="HBoxContainer" parent="Raiz/Cuerpo/PanelLateral/Columna" unique_id=921030820]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Contenido" type="MarginContainer" parent="Raiz/Cuerpo/PanelLateral/Columna" unique_id=520428522]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ZonaMascota" type="PanelContainer" parent="Raiz/Cuerpo/PanelLateral/Columna" unique_id=524007919]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 2

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dvvqk3rh70wl3"]
+
+[ext_resource type="PackedScene" uid="uid://bvkdeitcnew1x" path="res://escenas/VentanaFlotante.tscn" id="1_gdfq8"]
+[ext_resource type="Script" uid="uid://cnb8vk7xjuvt3" path="res://scripts/Nota.cs" id="2_o5k0v"]
+
+[node name="VentanaFlotante" unique_id=680904670 instance=ExtResource("1_gdfq8")]
+script = ExtResource("2_o5k0v")
+
+[node name="BotonCerrar" parent="Contenedor/BarraTitulo/FilaTitulo" parent_id_path=PackedInt32Array(445951868) index="4" unique_id=2009203592]
+custom_minimum_size = Vector2(22, 0)

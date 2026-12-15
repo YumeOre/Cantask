@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://dbukq807im4d0"]
+
+[node name="RelojWidget" type="PanelContainer" unique_id=2004272131]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Margen" type="MarginContainer" parent="." unique_id=1831182520]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="Fila" type="HBoxContainer" parent="Margen" unique_id=1630173715]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Columna" type="VBoxContainer" parent="Margen/Fila" unique_id=1463237862]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Hora" type="Label" parent="Margen/Fila/Columna" unique_id=2058412687]
+unique_name_in_owner = true
+layout_mode = 2
+text = "5:00 PM"
+
+[node name="BtnEstado" type="Button" parent="Margen/Fila/Columna" unique_id=917338339]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Descanso"
+flat = true
+alignment = 0
+
+[node name="Opciones" type="GridContainer" parent="Margen/Fila" unique_id=2025229462]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+columns = 2

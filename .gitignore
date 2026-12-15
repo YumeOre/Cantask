@@ -1,0 +1,18 @@
+# Godot
+**/.godot/
+
+# C# / .NET
+**/bin/
+**/obj/
+**/.mono/
+
+# Visual Studio
+.vs/
+
+# Archivos temporales
+*.tmp
+*.log
+
+# Sistema operativo
+Thumbs.db
+.DS_Store

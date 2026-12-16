@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Cantask"
-run/main_scene="uid://wlo2v30kojrx"
+run/main_scene="uid://da7xwr7f8j8kn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 

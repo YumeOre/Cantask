@@ -16,14 +16,12 @@ public partial class Nota : VentanaFlotante
 	{
 		base._Ready(); // configura todo lo de VentanaFlotante
 
-		CustomMinimumSize = new Vector2(260, 180);
+				// Mínimo pequeño para poder encogerla; tamaño inicial = el del widget del reloj.
+		CustomMinimumSize = new Vector2(160, 80);
+		Size = new Vector2(171, 112);
 
-		const string fila = "Contenedor/BarraTitulo/FilaTitulo/";
-		var filaTitulo = GetNode<HBoxContainer>("Contenedor/BarraTitulo/FilaTitulo");
-		var botonPin = GetNode<Button>(fila + "BotonPin");
-		GetNode<Button>(fila + "BotonMaximizar").Visible = false;
-
-		_etiqueta = GetNode<Label>("%Titulo");
+		Barra.OcultarMaximizar();
+		_etiqueta = Barra.EtiquetaTitulo;
 		_etiqueta.Text = "Nota";
 
 		// Botón + (nueva nota), al inicio de la barra
@@ -31,12 +29,10 @@ public partial class Nota : VentanaFlotante
 		{
 			Text = "+",
 			TooltipText = "Nueva nota",
-			CustomMinimumSize = new Vector2(22, 22),
 			ThemeTypeVariation = "BotonVentana"
 		};
 		botonNueva.Pressed += CrearOtraNota;
-		filaTitulo.AddChild(botonNueva);
-		filaTitulo.MoveChild(botonNueva, 0);
+		Barra.AgregarAlInicio(botonNueva);
 
 		// Menú de tres puntos, justo antes del pin
 		var menu = new MenuButton
@@ -44,15 +40,13 @@ public partial class Nota : VentanaFlotante
 			Text = "...",
 			TooltipText = "Más opciones",
 			Flat = false,
-			CustomMinimumSize = new Vector2(22, 22),
 			ThemeTypeVariation = "BotonMenuVentana"
 		};
 		var popup = menu.GetPopup();
 		popup.AddItem("Duplicar nota", IdDuplicar);
 		popup.AddItem("Copiar texto", IdCopiar);
 		popup.IdPressed += AlElegirOpcion;
-		filaTitulo.AddChild(menu);
-		filaTitulo.MoveChild(menu, botonPin.GetIndex());
+		Barra.AgregarAntesDePin(menu);
 
 		// Campo para renombrar (oculto hasta hacer doble clic en la barra)
 		_campoTitulo = new LineEdit
@@ -64,9 +58,8 @@ public partial class Nota : VentanaFlotante
 		};
 		_campoTitulo.TextSubmitted += _ => TerminarRenombrar();
 		_campoTitulo.FocusExited += TerminarRenombrar;
-		filaTitulo.AddChild(_campoTitulo);
-		filaTitulo.MoveChild(_campoTitulo, _etiqueta.GetIndex() + 1);
-		GetNode<Control>("%BarraTitulo").GuiInput += AlEntradaBarraNota;
+		Barra.AgregarTrasTitulo(_campoTitulo);
+		Barra.GuiInput += AlEntradaBarraNota;
 
 		// Área de texto: sustituye al texto de prueba de la ventana base
 		GetNodeOrNull("Contenedor/Contenido/Prueba")?.QueueFree();

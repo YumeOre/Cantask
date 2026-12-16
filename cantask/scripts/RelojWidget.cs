@@ -38,6 +38,8 @@ public partial class RelojWidget : PanelContainer
 		_btnEstado.Pressed += () => _opciones.Visible = !_opciones.Visible;
 
 		ActualizarHora();
+
+		Callable.From(() => GD.Print($"[Reloj] Tamaño: {Size}")).CallDeferred(); // TEMPORAL
 	}
 
 	// Se ejecuta cada fotograma; solo toca el Label cuando el texto cambia.

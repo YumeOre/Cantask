@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://dvqe530qunxkj"]
+
+[ext_resource type="Script" uid="uid://b4opl7jln1swj" path="res://scripts/Login.cs" id="1_02nc2"]
+
+[node name="Login" type="Control" unique_id=1155603198]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_02nc2")
+
+[node name="Fondo" type="ColorRect" parent="." unique_id=415579467]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Centro" type="CenterContainer" parent="." unique_id=1505984909]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Tarjeta" type="PanelContainer" parent="Centro" unique_id=676822309]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+
+[node name="Margen" type="MarginContainer" parent="Centro/Tarjeta" unique_id=1613151859]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Columna" type="VBoxContainer" parent="Centro/Tarjeta/Margen" unique_id=746213819]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Titulo" type="Label" parent="Centro/Tarjeta/Margen/Columna" unique_id=1961737478]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CANTASK+"
+horizontal_alignment = 1
+
+[node name="CampoUsuario" type="LineEdit" parent="Centro/Tarjeta/Margen/Columna" unique_id=606239469]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Usuario"
+
+[node name="CampoClave" type="LineEdit" parent="Centro/Tarjeta/Margen/Columna" unique_id=993614160]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Clave"
+secret = true
+
+[node name="MensajeError" type="Label" parent="Centro/Tarjeta/Margen/Columna" unique_id=1758848067]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="BtnEntrar" type="Button" parent="Centro/Tarjeta/Margen/Columna" unique_id=2100114614]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Comenzar"

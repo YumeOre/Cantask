@@ -29,7 +29,7 @@ public static class ConstructorTema
 		EstiloBoton(t, "Button", k.Superficie, k.Borde, k.Aviso, k.Texto, k);
 
 		// ---------- Ventana flotante ----------
-		var marco = Caja(k.Superficie, k.Borde, k.GrosorBorde + 1, 0);
+		var marco = Caja(k.Superficie, k.Borde, k.GrosorBorde + 1, 0, 5);
 		marco.CornerRadiusTopLeft = k.RadioEsquina * 2;
 		marco.CornerRadiusTopRight = k.RadioEsquina * 2;
 		t.SetTypeVariation("VentanaMarco", "PanelContainer");
@@ -44,20 +44,20 @@ public static class ConstructorTema
 		Color fondoBotonVentana = k.TituloHasta.Darkened(0.15f);
 		t.SetTypeVariation("BotonVentana", "Button");
 		t.SetFontSize("font_size", "BotonVentana", 16);
-		EstiloBoton(t, "BotonVentana", fondoBotonVentana, k.TextoSobreAcento, k.Aviso, k.TextoSobreAcento, k);
+		EstiloBoton(t, "BotonVentana", fondoBotonVentana, k.TextoSobreAcento, k.Aviso, k.TextoSobreAcento, k, 1);
 
 		t.SetFontSize("font_size", "BotonVentana", 16);
 
 
 		t.SetTypeVariation("BotonCerrar", "Button");
-		EstiloBoton(t, "BotonCerrar", k.Error, k.TextoSobreAcento, k.Aviso, k.TextoSobreAcento, k);
+		EstiloBoton(t, "BotonCerrar", k.Error, k.TextoSobreAcento, k.Aviso, k.TextoSobreAcento, k, 1);
 
 		// ---------- Notas y menús ----------
 		t.SetTypeVariation("BotonMenuVentana", "MenuButton");
-		EstiloBoton(t, "BotonMenuVentana", fondoBotonVentana, k.TextoSobreAcento, k.Aviso, k.TextoSobreAcento, k);
+		EstiloBoton(t, "BotonMenuVentana", fondoBotonVentana, k.TextoSobreAcento, k.Aviso, k.TextoSobreAcento, k, 1);
 
 		t.SetTypeVariation("CampoTitulo", "LineEdit");
-		EstiloCampo(t, "CampoTitulo", k, 1, 2);
+		EstiloCampo(t, "CampoTitulo", k, 1, 1);
 
 		t.SetTypeVariation("AreaNota", "TextEdit");
 		EstiloCampo(t, "AreaNota", k, 0, 8);
@@ -68,6 +68,10 @@ public static class ConstructorTema
 		t.SetColor("font_color", "PopupMenu", k.Texto);
 		t.SetColor("font_hover_color", "PopupMenu", k.TextoSobreAcento);
 		t.SetConstant("v_separation", "PopupMenu", 6);
+
+		// Campos de texto de formularios (login, búsquedas...)
+		t.SetTypeVariation("CampoTexto", "LineEdit");
+		EstiloCampo(t, "CampoTexto", k, k.GrosorBorde, 6);
 
 		// ---------- Barra superior ----------
 		var barra = Caja(k.Superficie, k.Borde, 0, 0, 4);
@@ -80,11 +84,11 @@ public static class ConstructorTema
 
 		// ---------- Widget del reloj ----------
 		t.SetTypeVariation("RelojWidget", "PanelContainer");
-		t.SetStylebox("panel", "RelojWidget", Caja(k.SuperficieAlta, k.Borde, k.GrosorBorde + 1, k.RadioEsquina * 2, 6));
+		t.SetStylebox("panel", "RelojWidget", Caja(k.SuperficieAlta, k.Borde, k.GrosorBorde + 1, k.RadioEsquina * 2, 4));
 
 		t.SetTypeVariation("HoraReloj", "Label");
 		t.SetColor("font_color", "HoraReloj", k.Texto);
-		t.SetFontSize("font_size", "HoraReloj", 48);
+		t.SetFontSize("font_size", "HoraReloj", 32);
 
 		// Botón de estado: sin caja hasta pasar el ratón
 		t.SetTypeVariation("BotonEstado", "Button");
@@ -135,13 +139,14 @@ public static class ConstructorTema
 			FillTo = new Vector2(0, 1)
 		};
 		var s = new StyleBoxTexture { Texture = tex };
-		s.SetContentMarginAll(4);
+		s.SetContentMarginAll(2);
+		s.SetContentMargin(Side.Left, 6);
 		return s;
 	}
 
-	private static void EstiloBoton(Theme t, string tipo, Color fondo, Color borde, Color resalte, Color texto, TokensVisuales k)
+	private static void EstiloBoton(Theme t, string tipo, Color fondo, Color borde, Color resalte, Color texto, TokensVisuales k, int margen = 4)
 	{
-		t.SetStylebox("normal", tipo, Caja(fondo, borde, k.GrosorBorde, k.RadioEsquina, 4));
+		t.SetStylebox("normal", tipo, Caja(fondo, borde, k.GrosorBorde, k.RadioEsquina, margen));
 		t.SetStylebox("hover", tipo, Caja(fondo.Lightened(0.1f), resalte, k.GrosorBorde + 1, k.RadioEsquina, 4));
 		t.SetStylebox("pressed", tipo, Caja(fondo.Darkened(0.15f), borde, k.GrosorBorde, k.RadioEsquina, 4));
 		t.SetStylebox("hover_pressed", tipo, Caja(fondo.Darkened(0.15f), resalte, k.GrosorBorde + 1, k.RadioEsquina, 4));

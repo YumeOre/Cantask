@@ -7,15 +7,19 @@ public partial class VentanaFlotante : PanelContainer
 	// Nivel de apilamiento actual (decide su capa y si sube al frente al hacer clic).
 	public NivelVentana Nivel { get; private set; } = NivelVentana.Normal;
 
-	private Label _etiquetaTitulo;
-	private Control _barraTitulo;
+	protected BarraTituloVentana Barra;
 	private Control _contenido;
-	private Button _botonCerrar;
-	private Button _botonPin;
-	private Button _botonMinimizar;
 
 	private bool _arrastrando;
 	private Vector2 _desfase;
+
+	// Redimensionado: Banda = grosor del borde sensible; Esquina = zona ampliada de las esquinas.
+	private const int Banda = 5;
+	private const int Esquina = 14;
+	private bool _redimensionando;
+	private Vector2I _zona; // -1 izquierda/arriba, 1 derecha/abajo, 0 ninguno
+	private Vector2 _mouseInicial;
+	private Rect2 _rectInicial;
 
 	private bool _minimizada;
 	private Vector2 _tamanoPrevio;
@@ -41,39 +45,18 @@ public partial class VentanaFlotante : PanelContainer
 		}
 	}
 
-	public override void _Ready()
+		public override void _Ready()
 	{
-		const string fila = "Contenedor/BarraTitulo/FilaTitulo/";
-
-		_etiquetaTitulo = GetNode<Label>("%Titulo");
-		_barraTitulo = GetNode<Control>("%BarraTitulo");
-		_botonCerrar = GetNode<Button>("%BotonCerrar");
+		Barra = GetNode<BarraTituloVentana>("%BarraTitulo");
 		_contenido = GetNode<Control>("Contenedor/Contenido");
-		_botonPin = GetNode<Button>(fila + "BotonPin");
-		_botonMinimizar = GetNode<Button>(fila + "BotonMinimizar");
-		var botonMaximizar = GetNode<Button>(fila + "BotonMaximizar");
 
-		_etiquetaTitulo.Text = Titulo;
-
-		// Variaciones de tema (los estilos los define ConstructorTema)
+		Barra.Texto = Titulo;
 		ThemeTypeVariation = "VentanaMarco";
-		_barraTitulo.ThemeTypeVariation = "BarraTitulo";
-		_etiquetaTitulo.ThemeTypeVariation = "EtiquetaTitulo";
-		_botonCerrar.ThemeTypeVariation = "BotonCerrar";
-		_botonMinimizar.ThemeTypeVariation = "BotonVentana";
-		botonMaximizar.ThemeTypeVariation = "BotonVentana";
-		_botonPin.ThemeTypeVariation = "BotonVentana";
 
-		// Botón de pin: de tipo interruptor (queda pulsado o no)
-		_botonPin.ToggleMode = true;
-		_botonPin.Text = "P";
-		_botonPin.TooltipText = "Fijar ventana";
-		_botonPin.CustomMinimumSize = new Vector2(22, 22);
-
-		_barraTitulo.GuiInput += AlEntradaBarra;
-		_botonCerrar.Pressed += AlCerrar;
-		_botonMinimizar.Pressed += AlMinimizar;
-		_botonPin.Toggled += AlAlternarPin;
+		Barra.GuiInput += AlEntradaBarra;
+		Barra.CerrarPresionado += AlCerrar;
+		Barra.MinimizarPresionado += AlMinimizar;
+		Barra.PinAlternado += AlAlternarPin;
 		GuiInput += AlEntradaVentana;
 
 		// Diferido: espera a que el diseño de la pantalla ya tenga sus tamaños finales.
@@ -128,10 +111,87 @@ public partial class VentanaFlotante : PanelContainer
 		}
 	}
 
-	private void AlEntradaVentana(InputEvent evento)
+		private void AlEntradaVentana(InputEvent evento)
 	{
-		if (evento is InputEventMouseButton boton && boton.Pressed && boton.ButtonIndex == MouseButton.Left)
-			TraerAlFrente();
+		if (evento is InputEventMouseButton boton && boton.ButtonIndex == MouseButton.Left)
+		{
+			if (boton.Pressed)
+			{
+				TraerAlFrente();
+				var zona = ZonaBorde(boton.Position);
+				if (zona != Vector2I.Zero)
+				{
+					_redimensionando = true;
+					_zona = zona;
+					_mouseInicial = GetGlobalMousePosition();
+					_rectInicial = GetGlobalRect();
+				}
+			}
+			else
+			{
+				_redimensionando = false;
+			}
+		}
+		else if (evento is InputEventMouseMotion && _redimensionando)
+		{
+			Redimensionar();
+		}
+	}
+
+	// Qué borde o esquina está bajo el ratón (posición local a la ventana).
+	private Vector2I ZonaBorde(Vector2 p)
+	{
+		if (_minimizada) return Vector2I.Zero;
+
+		bool izq = p.X < Banda, der = p.X > Size.X - Banda;
+		bool arr = p.Y < Banda, abj = p.Y > Size.Y - Banda;
+
+		// Cerca de una esquina, el borde se amplía para que sea fácil agarrarla.
+		if (!(izq || der) && (arr || abj))
+		{
+			if (p.X < Esquina) izq = true;
+			else if (p.X > Size.X - Esquina) der = true;
+		}
+		if (!(arr || abj) && (izq || der))
+		{
+			if (p.Y < Esquina) arr = true;
+			else if (p.Y > Size.Y - Esquina) abj = true;
+		}
+
+		return new Vector2I(izq ? -1 : der ? 1 : 0, arr ? -1 : abj ? 1 : 0);
+	}
+
+	// Godot pregunta aquí qué cursor mostrar según la posición del ratón.
+	public override int _GetCursorShape(Vector2 atPosition = default)
+	{
+		 var z = ZonaBorde(atPosition);
+
+			if (z == Vector2I.Zero) return (int)CursorShape.Arrow;
+			if (z.Y == 0) return (int)CursorShape.Hsize;
+			if (z.X == 0) return (int)CursorShape.Vsize;
+
+			return (int)(z.X == z.Y
+				? CursorShape.Fdiagsize
+				: CursorShape.Bdiagsize);
+	}
+
+	private void Redimensionar()
+	{
+		Rect2 area = RectanguloArea();
+		Vector2 min = GetCombinedMinimumSize();
+		Vector2 d = GetGlobalMousePosition() - _mouseInicial;
+
+		float izq = _rectInicial.Position.X, arr = _rectInicial.Position.Y;
+		float der = _rectInicial.End.X, abj = _rectInicial.End.Y;
+
+		// Cada lado se mueve entre el límite del área y el tamaño mínimo de la ventana.
+		if (_zona.X < 0) izq = Mathf.Clamp(izq + d.X, area.Position.X, der - min.X);
+		if (_zona.X > 0) der = Mathf.Clamp(der + d.X, izq + min.X, area.End.X);
+		if (_zona.Y < 0) arr = Mathf.Clamp(arr + d.Y, area.Position.Y, abj - min.Y);
+		if (_zona.Y > 0) abj = Mathf.Clamp(abj + d.Y, arr + min.Y, area.End.Y);
+
+		GlobalPosition = new Vector2(izq, arr);
+		Size = new Vector2(der - izq, abj - arr);
 	}
 
 	// Sube la ventana al frente de su capa, salvo que su nivel lo prohíba.
@@ -145,7 +205,6 @@ public partial class VentanaFlotante : PanelContainer
 
 	private void AlAlternarPin(bool fijada)
 	{
-		_botonPin.TooltipText = fijada ? "Soltar ventana" : "Fijar ventana";
 		Nivel = fijada ? NivelVentana.Fijada : NivelVentana.Normal;
 
 		var destino = GetTree().GetFirstNodeInGroup(Nivel.Grupo()) as Control;

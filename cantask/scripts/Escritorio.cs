@@ -21,13 +21,7 @@ public partial class Escritorio : Control
 	}
 
 	public override void _Ready()
-	{
-	 //SOLO ESTO CUANDO SE ESTE DESARROLLANDO, NO SUBIR A PRODUCCION. ES PARA LOS QUE TIENEN DOS PANTALLAS Y QUIEREN
-	 //QUE CORRA EL PROGRAMA EN PRIMERA O SEGUNDA PANTALLA (MI CASO ES PANTALLA 0)
-		GD.Print("Monitores detectados: ", DisplayServer.GetScreenCount());
-    	GD.Print("Monitor principal: ", DisplayServer.GetPrimaryScreen());
-		DisplayServer.WindowSetCurrentScreen(0);
-		
+	{	
 
      //RESTO DE FUNCIONES PARA FUNCIONAMIENTO
 		_fondo = GetNode<ColorRect>("Fondo");

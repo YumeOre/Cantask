@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://bvkdeitcnew1x"]
 
 [ext_resource type="Script" uid="uid://dmo7fhldohfxr" path="res://scripts/VentanaFlotante.cs" id="1_58i3u"]
+[ext_resource type="PackedScene" uid="uid://b6u6snrvjyptf" path="res://ui/componentes/BarraTituloVentana.tscn" id="2_cheo7"]
 
 [node name="VentanaFlotante" type="PanelContainer" unique_id=680904670]
-custom_minimum_size = Vector2(320, 200)
-offset_right = 320.0
+custom_minimum_size = Vector2(300, 200)
+offset_right = 300.0
 offset_bottom = 200.0
 script = ExtResource("1_58i3u")
 
@@ -12,38 +13,10 @@ script = ExtResource("1_58i3u")
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="BarraTitulo" type="PanelContainer" parent="Contenedor" unique_id=1785548415]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 2
-
-[node name="FilaTitulo" type="HBoxContainer" parent="Contenedor/BarraTitulo" unique_id=445951868]
-layout_mode = 2
-
-[node name="Titulo" type="Label" parent="Contenedor/BarraTitulo/FilaTitulo" unique_id=1584085800]
+[node name="BarraTitulo" parent="Contenedor" unique_id=896094459 instance=ExtResource("2_cheo7")]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-text = "Ventana"
-
-[node name="BotonPin" type="Button" parent="Contenedor/BarraTitulo/FilaTitulo" unique_id=329932864]
-layout_mode = 2
-
-[node name="BotonMinimizar" type="Button" parent="Contenedor/BarraTitulo/FilaTitulo" unique_id=1589235552]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-text = "_"
-
-[node name="BotonMaximizar" type="Button" parent="Contenedor/BarraTitulo/FilaTitulo" unique_id=1012468653]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-text = "□"
-
-[node name="BotonCerrar" type="Button" parent="Contenedor/BarraTitulo/FilaTitulo" unique_id=2009203592]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-text = "X"
+Altura = 18
 
 [node name="Contenido" type="MarginContainer" parent="Contenedor" unique_id=1461938765]
 layout_mode = 2
@@ -51,4 +24,4 @@ size_flags_vertical = 3
 
 [node name="Prueba" type="Label" parent="Contenedor/Contenido" unique_id=978736338]
 layout_mode = 2
-text = "Contenido de prueba"
+text = "Perame we"

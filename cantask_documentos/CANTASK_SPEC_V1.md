@@ -107,7 +107,7 @@ raíz/
 
 ### 3.1 Propiedad de archivos y ramas `[SUPUESTO]`
 
-Dos personas trabajan en el mismo repositorio, en ramas distintas: `main` (lógica) y `frontend` (UI). Cada tarea del plan lleva la etiqueta `[LOGICA]` o `[UI]`.
+Dos personas trabajan en el mismo repositorio, en ramas distintas: `main` (lógica) y `frontend` (UI). Lee `main` como la rama de lógica vigente (hoy `BackIntegradOre`) y `frontend` como la rama de UI, sean cuales sean sus nombres reales; no cambies de rama por tu cuenta. Cada tarea del plan lleva la etiqueta `[LOGICA]` o `[UI]`.
 
 | Propietario | Rutas |
 |---|---|
@@ -435,20 +435,22 @@ dotnet test tests/Cantask.Tests      (desde T02)
 - Acción: crear el proyecto xUnit con el mismo framework destino y una prueba trivial. NO añadas aún `<Compile Include>`: hoy `modelos/` y `RepositorioMemoria.cs` usan `using Godot`. T03 enlazará `modelos/` y `dominio/`; T04, los repositorios. No referenciar el proyecto Godot ni añadirlo a `Cantask.sln`.
 - Aceptación: `dotnet test tests/Cantask.Tests` pasa y `build` de la app sigue bien.
 
-**T03. Modelos `[LOGICA]`** — COMPLETADA (pendiente de commit y revisión del propietario); no repetir
+**T03. Modelos `[LOGICA]`** — COMPLETADA; no repetir
 - Archivos: `scripts/modelos/`, `scripts/dominio/IReloj.cs`, `RelojSistema.cs`, `Resultado.cs` (con `Resultado<T>` y `CodigoError`), `tests/Cantask.Tests/Cantask.Tests.csproj`, y lo mínimo en consumidores (ver 4.1 y la excepción de 3.1).
 - Acción: implementar 4.1 y los tipos de 4.6; enlazar `modelos/` y `dominio/` en el proyecto de pruebas, sin archivo alguno que use `using Godot`.
 - Aceptación: `build` y `dotnet test` pasan; prueba de ida y vuelta JSON de `DatosCantask` con todos los tipos; ningún archivo de `modelos/` ni `dominio/` contiene `using Godot`.
 
-**T03B. Interfaces de servicios `[LOGICA]`**
-- Archivos: `scripts/dominio/` (un archivo por interfaz, enum y record de 4.8, más `ContenedorServicios.cs`, `FormatoDinero.cs` con su implementación).
-- Acción: crear exactamente los tipos de 4.8, sin implementaciones de servicio. Ninguna firma distinta de la spec.
-- Aceptación: `build` y `dotnet test` pasan; prueba de `FormatoDinero`. Avisar al frontend: la rama `main` ya expone el contrato.
+**T03B. Interfaces de servicios `[LOGICA]`** — COMPLETADA; no repetir
 
-**T04. Persistencia `[LOGICA]`**
-- Archivos: `IRepositorio.cs`, `RepositorioMemoria.cs`, `RepositorioJson.cs`, `BloqueoInstancia.cs`, `tests/Cantask.Tests/Cantask.Tests.csproj`.
-- Acción: implementar 4.5 (incluido el contrato `IRepositorio`) y los casos de archivo de 4.6; sembrar categorías solo en datos nuevos; quitar `using Godot` de `RepositorioMemoria.cs`; enlazar repositorios y bloqueo en el proyecto de pruebas. `BloqueoInstancia`: `static Resultado<BloqueoInstancia> Adquirir(string ruta)`, `IDisposable`.
-- Aceptación: pruebas en carpeta temporal para primera carga, reinicio, `.tmp` huérfano, principal dañado, ambos dañados, versión futura, fallo de escritura y segundo bloqueo.
+**T04. Contrato del repositorio y repositorio en memoria `[LOGICA]`**
+- Archivos: `IRepositorio.cs`, `RepositorioMemoria.cs`, `tests/Cantask.Tests/Cantask.Tests.csproj` y pruebas nuevas.
+- Acción: implementar el contrato `IRepositorio` de 4.5 (`Cargar`, `Datos`, `Aplicar`, `Exportar`) y `ResultadoCarga`/`EstadoCarga`; eliminar `ObtenerMascotas`/`ObtenerMascota` y los cuatro métodos de lectura actuales (informa sus usuarios); quitar `using Godot` de `RepositorioMemoria.cs`; sembrar categorías (4.3) solo en datos nuevos; `RepositorioMemoria` sin E/S y sin datos de muestra; enlazar ambos en el proyecto de pruebas.
+- Aceptación: pruebas de `Aplicar` (copia profunda: si el cambio lanza o falla, `Datos` queda intacto; si tiene éxito, `Datos` refleja el cambio), categorías sembradas una sola vez y `Exportar` en memoria (`FalloEscritura`). `build` y `dotnet test` pasan.
+
+**T04B. Repositorio JSON y bloqueo de instancia `[LOGICA]`**
+- Archivos: `RepositorioJson.cs`, `BloqueoInstancia.cs`, `tests/Cantask.Tests/Cantask.Tests.csproj` y pruebas nuevas.
+- Acción: implementar 4.5 (escritura segura con `.tmp` y `.bak`, bloqueo) y los casos de archivo de 4.6. `BloqueoInstancia`: `static Resultado<BloqueoInstancia> Adquirir(string ruta)`, `IDisposable`.
+- Aceptación: pruebas en carpeta temporal para primera carga, reinicio, `.tmp` huérfano, principal dañado, ambos dañados, falta el principal con `.bak`, versión futura, fallo de escritura, `Exportar` a una ruta y segundo bloqueo.
 
 **T06. Servicio de proyectos `[LOGICA]`**
 - Archivos: `ServicioProyectos.cs`.

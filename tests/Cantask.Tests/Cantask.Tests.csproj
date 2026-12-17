@@ -17,6 +17,10 @@
     <Compile Include="../../cantask/scripts/modelos/**/*.cs" Link="modelos/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../../cantask/scripts/dominio/**/*.cs" Link="dominio/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../../cantask/temas/ModoVisual.cs" Link="temas/ModoVisual.cs" />
+    <Compile Include="../../cantask/scripts/servicios/EstadoCarga.cs" Link="servicios/EstadoCarga.cs" />
+    <Compile Include="../../cantask/scripts/servicios/IRepositorio.cs" Link="servicios/IRepositorio.cs" />
+    <Compile Include="../../cantask/scripts/servicios/RepositorioMemoria.cs" Link="servicios/RepositorioMemoria.cs" />
+    <Compile Include="../../cantask/scripts/servicios/ResultadoCarga.cs" Link="servicios/ResultadoCarga.cs" />
   </ItemGroup>
 
 </Project>

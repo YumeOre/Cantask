@@ -1,61 +1,75 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using Godot;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
-// TEMPORAL: datos falsos en memoria. Nada se guarda al cerrar.
 public sealed class RepositorioMemoria : IRepositorio
 {
-	private readonly List<Proyecto> _proyectos = new();
-	private readonly List<Pensamiento> _pensamientos = new();
-	private readonly List<DefinicionMascota> _mascotas = new();
+	private static readonly JsonSerializerOptions OpcionesJson = CrearOpcionesJson();
+	private DatosCantask _datos = new();
+	private bool _cargado;
 
-	public RepositorioMemoria()
+	public DatosCantask Datos => Copiar(_datos);
+
+	public ResultadoCarga Cargar()
 	{
-		_mascotas.Add(new DefinicionMascota { Id = "conejo", Nombre = "Conejo", ColorHex = "#E8E8E8" });
-		_mascotas.Add(new DefinicionMascota { Id = "zorro", Nombre = "Zorro", ColorHex = "#D9824B" });
-		_mascotas.Add(new DefinicionMascota { Id = "rana", Nombre = "Rana", ColorHex = "#7FB069" });
+		if (_cargado)
+			return new ResultadoCarga(EstadoCarga.Normal, "Datos en memoria disponibles.", string.Empty);
 
-		Guid novelaId = Guid.Parse("00000000-0000-0000-0000-000000000001");
-		Guid juegoId = Guid.Parse("00000000-0000-0000-0000-000000000002");
-		Guid tesisId = Guid.Parse("00000000-0000-0000-0000-000000000003");
-		_proyectos.Add(new Proyecto { Id = novelaId, Nombre = "Novela", Etapa = CicloVital.Creciendo });
-		_proyectos.Add(new Proyecto { Id = juegoId, Nombre = "Juego", Etapa = CicloVital.Germinando });
-		_proyectos.Add(new Proyecto { Id = tesisId, Nombre = "Tesis", Etapa = CicloVital.Hibernando });
-
-		Agregar(novelaId, "Personajes", TipoPensamiento.Concepto);
-		Agregar(novelaId, "Protagonista", TipoPensamiento.Idea);
-		Agregar(novelaId, "Antagonista", TipoPensamiento.Idea);
-		Agregar(novelaId, "Trama", TipoPensamiento.Concepto);
-		Agregar(novelaId, "¿Cómo termina?", TipoPensamiento.Pregunta);
-		Agregar(novelaId, "Escribir capítulo 1", TipoPensamiento.Tarea);
-		Agregar(novelaId, "Referencias de estilo", TipoPensamiento.Recurso);
-
-		Agregar(juegoId, "Mecánicas", TipoPensamiento.Concepto);
-		Agregar(juegoId, "Salto doble", TipoPensamiento.Idea);
-		Agregar(juegoId, "Prototipo", TipoPensamiento.Tarea);
-
-		Agregar(tesisId, "Marco teórico", TipoPensamiento.Concepto);
-		Agregar(tesisId, "Fuentes", TipoPensamiento.Recurso);
+		_datos = CrearDatosNuevos();
+		_cargado = true;
+		return new ResultadoCarga(EstadoCarga.Nuevo, "Datos en memoria inicializados.", string.Empty);
 	}
 
-	private void Agregar(Guid proyectoId, string titulo, TipoPensamiento tipo)
+	public Resultado Aplicar(Action<DatosCantask> cambio)
 	{
-		_pensamientos.Add(new Pensamiento
+		if (cambio == null)
+			return new Resultado(false, CodigoError.ValidacionFallida, "El cambio no puede estar vacío.");
+
+		try
 		{
-			Id = Guid.NewGuid(),
-			ProyectoId = proyectoId,
-			Titulo = titulo,
-			Tipo = tipo
-		});
+			DatosCantask origen = _cargado ? _datos : CrearDatosNuevos();
+			DatosCantask copia = Copiar(origen);
+			cambio(copia);
+			_datos = Copiar(copia);
+			_cargado = true;
+			return new Resultado(true, CodigoError.Ninguno, string.Empty);
+		}
+		catch (Exception)
+		{
+			return new Resultado(false, CodigoError.FalloEscritura, "No se pudieron aplicar los cambios en memoria.");
+		}
 	}
 
-	public IReadOnlyList<Proyecto> ObtenerProyectos() => _proyectos;
+	public Resultado Exportar(string rutaDestino)
+		=> new(false, CodigoError.FalloEscritura, "El repositorio en memoria no permite exportar datos.");
 
-	public IReadOnlyList<Pensamiento> ObtenerPensamientos(Guid proyectoId)
-		=> _pensamientos.Where(p => p.ProyectoId == proyectoId).ToList();
+	private static DatosCantask CrearDatosNuevos()
+	{
+		var categorias = new List<CategoriaTiempo>
+		{
+			new() { Id = Guid.NewGuid(), Nombre = "Trabajando", Orden = 0 },
+			new() { Id = Guid.NewGuid(), Nombre = "Transporte", Orden = 1 },
+			new() { Id = Guid.NewGuid(), Nombre = "Comiendo", Orden = 2 },
+			new() { Id = Guid.NewGuid(), Nombre = "Durmiendo", Orden = 3 },
+			new() { Id = Guid.NewGuid(), Nombre = "Descansando", Orden = 4 },
+			new() { Id = Guid.NewGuid(), Nombre = "Ocio", Orden = 5 }
+		};
 
-	public IReadOnlyList<DefinicionMascota> ObtenerMascotas() => _mascotas;
+		return new DatosCantask { Categorias = categorias };
+	}
 
-	public DefinicionMascota ObtenerMascota(string id) => _mascotas.FirstOrDefault(m => m.Id == id);
+	private static DatosCantask Copiar(DatosCantask datos)
+	{
+		byte[] json = JsonSerializer.SerializeToUtf8Bytes(datos, OpcionesJson);
+		return JsonSerializer.Deserialize<DatosCantask>(json, OpcionesJson)
+			?? throw new InvalidOperationException("No se pudieron copiar los datos en memoria.");
+	}
+
+	private static JsonSerializerOptions CrearOpcionesJson()
+	{
+		var opciones = new JsonSerializerOptions();
+		opciones.Converters.Add(new JsonStringEnumConverter());
+		return opciones;
+	}
 }

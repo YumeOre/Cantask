@@ -19,9 +19,6 @@ public partial class Sesion : Node
 	public override void _Ready()
 	{
 		Instancia = this;
-
-		// TEMPORAL: comprobación del bloque. Se borra al terminar de probar.
-		GD.Print($"[Sesion] Proyectos: {Repositorio.ObtenerProyectos().Count}, mascotas: {Repositorio.ObtenerMascotas().Count}");
 	}
 
 	public bool IniciarSesion(string nombre, string clave)

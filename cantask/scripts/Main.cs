@@ -20,7 +20,7 @@ public partial class Main : Control
 		{
 			GD.Print("Monitores detectados: ", DisplayServer.GetScreenCount());
 			GD.Print("Monitor principal: ", DisplayServer.GetPrimaryScreen());
-			DisplayServer.WindowSetCurrentScreen(0);
+			DisplayServer.WindowSetCurrentScreen(1);
 		}
 
 		MostrarLogin();

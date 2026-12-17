@@ -156,7 +156,7 @@ Definiciones:
 - `DatosCantask`: `int SchemaVersion` (constante 1), `List<Proyecto> Proyectos`, `List<NotaDatos> Notas`, `List<Pensamiento> Pensamientos`, `List<Relacion> Relaciones`, `List<CategoriaTiempo> Categorias`, `List<IntervaloTiempo> Intervalos`, `List<Gasto> Gastos`, `EstadoSesion Estado`.
 - `EstadoSesion.VentanasPorProyecto`: `Dictionary<Guid, List<EstadoVentana>>`. `EstadoVentana`: `TipoVentana Tipo`, `double X`, `double Y`, `double Ancho`, `double Alto`, `bool Abierta`.
 - `TipoVentana`: `Notas | Pensamientos | Cronometro | Historial | Gastos`. `ModoVisual`: `NeoCyberRetro | WebCore`. El enum ya existía en el proyecto (archivo `ModoVisual.cs`) y se reutiliza tal cual: es un archivo COMPARTIDO entre UI y persistencia (lo usa `EstadoSesion`). Debe seguir sin `using Godot`. La UI solo puede AÑADIR valores; renombrar o quitar uno requiere aprobación, porque los valores se guardan como texto en el JSON.
-- Los modelos son clases con propiedades públicas (`Id` con `init`) aptas para `System.Text.Json`. Enums como texto (`JsonStringEnumConverter`), nombres de propiedad sin transformar.
+- Los modelos son clases con propiedades públicas (`Id` con `init`) aptas para `System.Text.Json`. `[SUPUESTO]` Mutabilidad: salvo `Id` (`init`), todas las propiedades de los modelos son `get; set;`, incluidas `DatosCantask.Estado` y todas las de `EstadoSesion`, porque `IRepositorio.Aplicar` solo permite mutar la copia recibida. `Estado` nunca es `null` (se inicializa con `new()`). Enums como texto (`JsonStringEnumConverter`), nombres de propiedad sin transformar.
 
 **Adaptación del código existente (T03)** `[SUPUESTO]`
 No hay datos persistidos: los modelos actuales se REEMPLAZAN, sin capa de compatibilidad ni migración. Cambios obligatorios:
@@ -453,9 +453,18 @@ dotnet test tests/Cantask.Tests      (desde T02)
 - Aceptación: pruebas en carpeta temporal para primera carga, reinicio, `.tmp` huérfano, principal dañado, ambos dañados, falta el principal con `.bak`, versión futura, fallo de escritura, `Exportar` a una ruta y segundo bloqueo.
 
 **T06. Servicio de proyectos `[LOGICA]`**
-- Archivos: `ServicioProyectos.cs`.
-- Acción: `IServicioProyectos` según 4.2.
-- Aceptación: pruebas del límite de 14 días, archivar/restaurar sin tocar hijos, `Abrir` actualiza `UltimaInteraccionUtc`, validación de nombre.
+- Archivos: `scripts/dominio/ServicioProyectos.cs`, `tests/Cantask.Tests/ServicioProyectosTests.cs`. Además, corrección de T03: `scripts/modelos/DatosCantask.cs` y `scripts/modelos/EstadoSesion.cs` (o el archivo donde estén esos tipos), solo cambiando `init` por `set` en `Estado` y en las propiedades de `EstadoSesion`; ningún otro cambio de modelo. `[SUPUESTO]` Si el proyecto de pruebas no enlaza ya `dominio/`, el ajuste mínimo del `.csproj` se justifica en el informe. `[SUPUESTO]`
+- Acción: `public sealed class ServicioProyectos : IServicioProyectos`, sin namespace, con constructor `ServicioProyectos(IRepositorio repositorio, IReloj reloj)` (patrón de todos los servicios). Implementa 4.2 y 4.8 sin cambiar ninguna firma; sin `DateTime.Now` ni `using Godot`. `[SUPUESTO]` Reglas de esta tarea:
+  1. Validar y comprobar existencia ANTES de llamar a `Aplicar`; `ValidacionFallida` y `NoEncontrado` se devuelven sin llamar a `Aplicar`. Dentro del cambio solo se muta la copia que recibe `Aplicar` (buscar por `Id` en esa copia, nunca en `Datos`). Si `Aplicar` falla, se devuelve su `Resultado`.
+  2. Nombre: `Trim()`, 1 a 200 caracteres tras el `Trim`; `null` o solo espacios = `ValidacionFallida`. Descripción: `null` se trata como vacía; puede ser vacía; máximo 20 000 tras `Trim`. Los nombres repetidos están permitidos (no hay `Duplicado`).
+  3. `Crear`: `Id` nuevo, `Etapa = Germinando`, `CreadoEnUtc = UltimaInteraccionUtc = reloj.AhoraUtc`, `ArchivadoEnUtc = null`. `Valor` devuelto es una copia.
+  4. `Listar`: devuelve copias (mutar lo devuelto no altera `Datos`); excluye archivados salvo `incluirArchivados`; orden por `UltimaInteraccionUtc` descendente y, en empate, por `CreadoEnUtc` descendente.
+  5. Solo `Crear` y `Abrir` fijan `UltimaInteraccionUtc`. `Editar`, `CambiarEtapa`, `Archivar` y `Restaurar` no la modifican.
+  6. `Archivar` solo fija `ArchivadoEnUtc = AhoraUtc` y `Restaurar` solo lo pone en `null`; ninguno toca notas, pensamientos, relaciones, intervalos ni gastos. `Archivar` de un proyecto ya archivado y `Restaurar` de uno no archivado devuelven `TransicionInvalida`. `Editar`, `CambiarEtapa` y `Abrir` sobre un proyecto archivado devuelven `TransicionInvalida`.
+  7. `Abrir`: en UNA sola llamada a `Aplicar` fija `UltimaInteraccionUtc = AhoraUtc` y `Estado.UltimoProyectoId = id`.
+  8. `CambiarEtapa`: un valor fuera de `CicloVital` es `ValidacionFallida`; la misma etapa es éxito sin cambios.
+  9. `ObtenerIndicador`: `Activo` si `AhoraUtc - UltimaInteraccionUtc <= 14 días` exactos; `Aletargado` si es mayor o si el `Id` no existe.
+- Aceptación: pruebas con reloj falso y `IRepositorio` falso que falla en `Aplicar`. Cubren: límite de 14 días (13 d, 14 d exactos = `Activo`, 14 d + 1 tick = `Aletargado`, id inexistente); archivar/restaurar sin tocar hijos (comparar la serialización JSON de notas, pensamientos, relaciones e intervalos antes y después) y sin alterar `UltimaInteraccionUtc`; `Abrir` actualiza `UltimaInteraccionUtc` y `UltimoProyectoId` en una sola llamada a `Aplicar`; nombre vacío, solo espacios, `null`, 200 y 201 caracteres devuelven el código correcto sin lanzar excepción; descripción de 20 001; `NoEncontrado` en cada operación con id inexistente; `FalloEscritura` deja `Datos` intactos; `Listar` y `Crear` devuelven copias. La prueba de ida y vuelta JSON de T03 sigue pasando. `build` y `dotnet test` pasan.
 
 **T07. Servicio de estado `[LOGICA]`**
 - Archivos: `ServicioEstado.cs`.

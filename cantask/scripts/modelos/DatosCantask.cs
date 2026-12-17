@@ -10,5 +10,5 @@ public sealed class DatosCantask
 	public List<CategoriaTiempo> Categorias { get; init; } = new();
 	public List<IntervaloTiempo> Intervalos { get; init; } = new();
 	public List<Gasto> Gastos { get; init; } = new();
-	public EstadoSesion Estado { get; init; } = new();
+	public EstadoSesion Estado { get; set; } = new();
 }

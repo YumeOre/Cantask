@@ -4,6 +4,5 @@ public enum CicloVital
 	Germinando,
 	Creciendo,
 	Floreciendo,
-	Hibernando,
-	Archivado
+	Hibernando
 }

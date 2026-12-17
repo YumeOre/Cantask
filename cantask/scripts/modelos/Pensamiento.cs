@@ -1,12 +1,16 @@
+#nullable enable
+using System;
+
 public sealed class Pensamiento
 {
-	public string Id { get; init; }
-	public string ProyectoId { get; init; }
-
-	// null = pensamiento raíz. Solo jerarquía; las relaciones semánticas son DEC-007.
-	public string PadreId { get; set; }
-
-	public string Titulo { get; set; }
-	public string Contenido { get; set; } = "";
-	public TipoPensamiento Tipo { get; set; } = TipoPensamiento.Idea;
+	public Guid Id { get; init; }
+	public Guid ProyectoId { get; init; }
+	public TipoPensamiento Tipo { get; init; } = TipoPensamiento.Idea;
+	public string Titulo { get; init; } = string.Empty;
+	public string Contenido { get; init; } = string.Empty;
+	public string? Url { get; init; }
+	public DateTimeOffset? CompletadoEnUtc { get; init; }
+	public DateTimeOffset CreadoEnUtc { get; init; }
+	public DateTimeOffset ModificadoEnUtc { get; init; }
+	public DateTimeOffset? ArchivadoEnUtc { get; init; }
 }

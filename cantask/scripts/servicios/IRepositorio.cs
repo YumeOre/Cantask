@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 // Contrato de acceso a datos. Hoy lo cumple una clase en memoria;
@@ -5,7 +6,7 @@ using System.Collections.Generic;
 public interface IRepositorio
 {
 	IReadOnlyList<Proyecto> ObtenerProyectos();
-	IReadOnlyList<Pensamiento> ObtenerPensamientos(string proyectoId);
+	IReadOnlyList<Pensamiento> ObtenerPensamientos(Guid proyectoId);
 	IReadOnlyList<DefinicionMascota> ObtenerMascotas();
 	DefinicionMascota ObtenerMascota(string id);
 }

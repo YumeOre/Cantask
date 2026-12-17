@@ -1,9 +1,8 @@
-// TEMPORAL: tipos históricos. Pendiente de DEC-002.
 public enum TipoPensamiento
 {
-	Task,
+	Tarea,
 	Idea,
-	Question,
-	Resource,
-	Concept
+	Pregunta,
+	Recurso,
+	Concepto
 }

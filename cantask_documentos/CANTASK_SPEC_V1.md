@@ -114,6 +114,8 @@ Dos personas trabajan en el mismo repositorio, en ramas distintas: `main` (lógi
 | Lógica | `cantask/scripts/modelos/`, `cantask/scripts/dominio/`, `cantask/scripts/servicios/`, `tests/`, `cantask_documentos/`, `AGENTS.md`, `README.md`, `cantask/Cantask.csproj` |
 | UI | `cantask/escenas/`, `cantask/ui/`, `cantask/scripts/ventanas/`, `cantask/temas/`, `cantask/recursos/`, `Sprites/`, `cantask/project.godot`, y los scripts de UI: `Main.cs`, `Login.cs`, `MenuProyectos.cs`, `Escritorio.cs`, `VentanaFlotante.cs`, `NivelVentana.cs`, `BarraSuperior.cs`, `PanelLateral.cs`, `RelojWidget.cs`, `Nota.cs`, `AvatarSprite.cs`, `GestorTema` |
 
+Archivo compartido: `ModoVisual.cs` (ver 4.1). Cualquiera puede añadirle valores; nadie lo renombra ni le quita valores sin aprobación.
+
 Reglas:
 - Una tarea `[LOGICA]` no modifica `.tscn`, ni rutas de UI. Una tarea `[UI]` no modifica rutas de lógica, `tests/` ni `cantask_documentos/`. Si necesitas un cambio en la otra parte, detente y pídelo.
 - La UI no usa `IRepositorio` ni muta modelos: solo llama a los servicios de 4.8 y refresca la vista tras cada escritura.
@@ -153,7 +155,7 @@ Definiciones:
 **Contrato de serialización y tipos auxiliares** `[SUPUESTO]`
 - `DatosCantask`: `int SchemaVersion` (constante 1), `List<Proyecto> Proyectos`, `List<NotaDatos> Notas`, `List<Pensamiento> Pensamientos`, `List<Relacion> Relaciones`, `List<CategoriaTiempo> Categorias`, `List<IntervaloTiempo> Intervalos`, `List<Gasto> Gastos`, `EstadoSesion Estado`.
 - `EstadoSesion.VentanasPorProyecto`: `Dictionary<Guid, List<EstadoVentana>>`. `EstadoVentana`: `TipoVentana Tipo`, `double X`, `double Y`, `double Ancho`, `double Alto`, `bool Abierta`.
-- `TipoVentana`: `Notas | Pensamientos | Cronometro | Historial | Gastos`. `ModoVisual`: `Claro | Oscuro`.
+- `TipoVentana`: `Notas | Pensamientos | Cronometro | Historial | Gastos`. `ModoVisual`: `NeoCyberRetro | WebCore`. El enum ya existía en el proyecto (archivo `ModoVisual.cs`) y se reutiliza tal cual: es un archivo COMPARTIDO entre UI y persistencia (lo usa `EstadoSesion`). Debe seguir sin `using Godot`. La UI solo puede AÑADIR valores; renombrar o quitar uno requiere aprobación, porque los valores se guardan como texto en el JSON.
 - Los modelos son clases con propiedades públicas (`Id` con `init`) aptas para `System.Text.Json`. Enums como texto (`JsonStringEnumConverter`), nombres de propiedad sin transformar.
 
 **Adaptación del código existente (T03)** `[SUPUESTO]`
@@ -433,7 +435,7 @@ dotnet test tests/Cantask.Tests      (desde T02)
 - Acción: crear el proyecto xUnit con el mismo framework destino y una prueba trivial. NO añadas aún `<Compile Include>`: hoy `modelos/` y `RepositorioMemoria.cs` usan `using Godot`. T03 enlazará `modelos/` y `dominio/`; T04, los repositorios. No referenciar el proyecto Godot ni añadirlo a `Cantask.sln`.
 - Aceptación: `dotnet test tests/Cantask.Tests` pasa y `build` de la app sigue bien.
 
-**T03. Modelos `[LOGICA]`**
+**T03. Modelos `[LOGICA]`** — COMPLETADA (pendiente de commit y revisión del propietario); no repetir
 - Archivos: `scripts/modelos/`, `scripts/dominio/IReloj.cs`, `RelojSistema.cs`, `Resultado.cs` (con `Resultado<T>` y `CodigoError`), `tests/Cantask.Tests/Cantask.Tests.csproj`, y lo mínimo en consumidores (ver 4.1 y la excepción de 3.1).
 - Acción: implementar 4.1 y los tipos de 4.6; enlazar `modelos/` y `dominio/` en el proyecto de pruebas, sin archivo alguno que use `using Godot`.
 - Aceptación: `build` y `dotnet test` pasan; prueba de ida y vuelta JSON de `DatosCantask` con todos los tipos; ningún archivo de `modelos/` ni `dominio/` contiene `using Godot`.

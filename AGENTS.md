@@ -1,7 +1,7 @@
 # Reglas para agentes en este repositorio
 
 1. Antes de cualquier cambio, lee `cantask_documentos/CANTASK_SPEC_V1.md` completo. Si existe `cantask_documentos/docs/INVENTARIO.md`, léelo también.
-2. Ejecuta solo la tarea T-XX que se te pida y detente al terminar. Si no se indica, pregunta cuál. T00, T01, T02, T03, T03B, T04, T06 y T07 ya están completadas: no las repitas.
+2. Ejecuta solo la tarea T-XX que se te pida y detente al terminar. Si no se indica, pregunta cuál. T00, T01, T02, T03, T03B, T04, T06, T07 y T09 ya están completadas: no las repitas.
 3. El proyecto Godot está en `cantask/`. Es Godot + C# en Windows.
 4. No añadas dependencias, funciones ni archivos fuera de la especificación.
 5. Conserva el código existente; cambia lo mínimo necesario.

@@ -467,9 +467,15 @@ dotnet test tests/Cantask.Tests      (desde T02)
 - Aceptación: pruebas con reloj falso y `IRepositorio` falso que falla en `Aplicar`. Cubren: límite de 14 días (13 d, 14 d exactos = `Activo`, 14 d + 1 tick = `Aletargado`, id inexistente); archivar/restaurar sin tocar hijos (comparar la serialización JSON de notas, pensamientos, relaciones e intervalos antes y después) y sin alterar `UltimaInteraccionUtc`; `Abrir` actualiza `UltimaInteraccionUtc` y `UltimoProyectoId` en una sola llamada a `Aplicar`; nombre vacío, solo espacios, `null`, 200 y 201 caracteres devuelven el código correcto sin lanzar excepción; descripción de 20 001; `NoEncontrado` en cada operación con id inexistente; `FalloEscritura` deja `Datos` intactos; `Listar` y `Crear` devuelven copias. La prueba de ida y vuelta JSON de T03 sigue pasando. `build` y `dotnet test` pasan.
 
 **T07. Servicio de estado `[LOGICA]`**
-- Archivos: `ServicioEstado.cs`.
-- Acción: `IServicioEstado` (modo visual, ventanas por proyecto, último proyecto).
-- Aceptación: pruebas de ida y vuelta por proyecto y de sobrescribir una ventana existente del mismo tipo.
+- Archivos: `scripts/dominio/ServicioEstado.cs`, `tests/Cantask.Tests/ServicioEstadoTests.cs`. `[SUPUESTO]`
+- Acción: `public sealed class ServicioEstado : IServicioEstado`, sin namespace, con constructor `ServicioEstado(IRepositorio repositorio)` (no necesita `IReloj`). Mismas pautas que `ServicioProyectos`: sin `DateTime.Now`, sin `using Godot`, sin cambiar firmas de 4.8. `[SUPUESTO]` Reglas de esta tarea:
+  1. Validar y comprobar existencia ANTES de llamar a `Aplicar`; los errores se devuelven sin llamar a `Aplicar`. Dentro del cambio solo se muta la copia recibida. Una sola llamada a `Aplicar` por escritura.
+  2. `ObtenerModo` devuelve `Estado.ModoVisual`. `GuardarModo` con un valor fuera de `ModoVisual` devuelve `ValidacionFallida`.
+  3. `ObtenerUltimoProyecto` devuelve `null` si no hay valor, si el proyecto ya no existe o si está archivado.
+  4. `ObtenerVentanas` devuelve copias; lista vacía si el proyecto no tiene ventanas guardadas o no existe.
+  5. `GuardarVentana`: `Tipo` fuera de `TipoVentana`, o `X`, `Y`, `Ancho`, `Alto` no finitos (`NaN`/infinito), o `Ancho <= 0` o `Alto <= 0` devuelven `ValidacionFallida`; proyecto inexistente devuelve `NoEncontrado`. Si ya hay una ventana del mismo `Tipo` para ese proyecto, la sustituye en su misma posición de la lista; si no, la añade al final. Guarda una copia, no la instancia recibida. Permite guardar ventanas de un proyecto archivado.
+  6. Ninguna operación de este servicio modifica `UltimaInteraccionUtc` ni `UltimoProyectoId` (eso solo lo hace `IServicioProyectos.Abrir`).
+- Aceptación: pruebas con `IRepositorio` falso que falla en `Aplicar`. Cubren: ida y vuelta por proyecto con dos proyectos independientes; sobrescribir una ventana del mismo tipo sin duplicarla ni cambiar su posición; modo visual ida y vuelta y valor inválido; `ObtenerUltimoProyecto` en `null`, existente, archivado e inexistente; validaciones de `GuardarVentana` (tipo inválido, `NaN`, ancho o alto 0) sin llamar a `Aplicar`; `NoEncontrado`; `FalloEscritura` deja `Datos` intactos; `ObtenerVentanas` y `GuardarVentana` usan copias; las operaciones no cambian `UltimaInteraccionUtc` ni `UltimoProyectoId`. `build` y `dotnet test` pasan.
 
 **T09. Servicio de notas `[LOGICA]`**
 - Archivos: `ServicioNotas.cs`.
